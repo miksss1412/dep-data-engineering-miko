@@ -17,14 +17,37 @@ The main metrics for this project include:
 * Most in-demand programming languages, databases, cloud platforms, and tools
 * Trends in skill demand over time across all technology roles
 
-## Likely Data Source
+## Data Source Notes
 
-The project will use publicly available job market data from:
+### Primary Source
 
-* Adzuna Jobs API: https://developer.adzuna.com/
-* Kaggle datasets containing Philippine technology job postings: https://www.kaggle.com/datasets
+- **Name:** Adzuna Jobs API
+- **URL:** https://developer.adzuna.com/
+- **Format:** JSON (via REST API)
+- **Coverage:** Live and historical job postings in the Philippines; updated daily; includes job title, description, company, location, and salary where available
+- **Why it fits the problem:** The API allows querying Philippine technology job postings by keyword, enabling extraction of skill mentions directly from job descriptions across all tech roles
+- **Known limitations:** Free tier is limited to 1,000 requests/day; historical data depth may vary; some postings may not specify skills explicitly and require NLP parsing
 
-Additional data sources may be included if suitable public datasets become available during the project.
+### Fallback Source
+
+- **Name:** Kaggle — Philippine Technology Job Postings Dataset
+- **URL:** https://www.kaggle.com/datasets
+- **Format:** CSV
+- **Coverage:** Varies by dataset; typically includes job title, required skills, company, and location for Philippine-based tech roles
+- **Why it fits the problem:** Provides a ready-to-analyze structured dataset of tech job postings that can be used to validate or supplement API-sourced data
+- **Known limitations:** Datasets may be static snapshots and not updated regularly; coverage period and completeness depend on the specific dataset chosen
+
+## First Pull Path
+
+The first data pull will use the **Adzuna Jobs API** with the following approach:
+
+- **Endpoint:** `GET https://api.adzuna.com/v1/api/jobs/ph/search/{page}`
+- **Query keywords:** `"data engineer"`, `"software engineer"`, `"devops"`, `"cloud engineer"`, `"machine learning"`, `"business intelligence"`
+- **Tool:** Python `requests` library
+- **Output:** Raw JSON responses saved to `data/raw/adzuna_raw_<date>.json`
+- **Script:** `scripts/ingest.py`
+
+If the Adzuna API is unavailable or rate-limited, the fallback is to download a relevant CSV dataset from Kaggle and place it in `data/raw/` with a timestamp in the filename.
 
 ## Possible Final Dashboard
 
